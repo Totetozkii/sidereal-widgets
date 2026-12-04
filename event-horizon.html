@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 5px;
+  background: transparent;
+  color: #ededed;
+  font-family: 'Lato', sans-serif;
+}
+
+.widget {
+  width: 100%;
+  max-width: 500px;
+  margin: auto;
+  padding: 18px;
+  border: 1px solid #777777;
+  border-radius: 12px;
+}
+
+.brand {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+.star {
+  color: #d6b78d;
+  font-size: 20px;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 10px 0;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #666666;
+  margin: 14px 0;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 15px;
+}
+
+button {
+  background: transparent;
+  color: #ededed;
+  border: 1px solid #666666;
+  border-radius: 6px;
+  padding: 8px;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: #d6b78d;
+}
+
+button.active, .primary {
+  background: #d6b78d;
+  color: #191919;
+  border-color: #d6b78d;
+}
+
+.event {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border: 1px solid #49443d;
+  border-radius: 8px;
+}
+
+.featured {
+  border-color: #b69a72;
+  background: rgba(214,183,141,0.04);
+}
+
+.event-info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.event-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.event-type {
+  font-size: 11px;
+  color: #b0a79b;
+  margin-top: 4px;
+}
+
+.event-date {
+  font-size: 10px;
+  color: #999999;
+  margin-top: 4px;
+}
+
+.countdown {
+  text-align: center;
+  min-width: 48px;
+}
+
+.days {
+  font-size: 25px;
+  color: #d6b78d;
+  font-weight: 700;
+}
+
+.days-label {
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #b0a79b;
+}
+
+.month {
+  background: #302a23;
+  color: #d6b78d;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.next-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #d6b78d;
+  margin-bottom: 6px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.editor {
+  border: 1px solid #555555;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 14px;
+}
+
+label {
+  display: block;
+  font-size: 11px;
+  color: #b0a79b;
+  margin: 10px 0 5px;
+}
+
+input, select {
+  width: 100%;
+  padding: 9px;
+  background: #222222;
+  color: #ededed;
+  border: 1px solid #666666;
+  border-radius: 6px;
+  font-family: inherit;
+  color-scheme: dark;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.quote {
+  text-align: center;
+  font-size: 11px;
+  font-style: italic;
+  color: #b0a79b;
+}
+
+.empty {
+  text-align: center;
+  color: #999999;
+  padding: 20px;
+  font-size: 12px;
+}
+
+.notice {
+  font-size: 10px;
+  color: #d6b78d;
+  margin: 8px 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="widget">
+
+  <div class="brand">
+    <span>SIDEREAL</span>
+    <span class="star">✧</span>
+  </div>
+
+  <h2>Event Horizon</h2>
+
+  <hr>
+
+  <div class="tabs">
+    <button class="active"
+      onclick="changeTab('upcoming',this)">
+      Upcoming
+    </button>
+
+    <button onclick="changeTab('all',this)">
+      All events
+    </button>
+
+    <button onclick="changeTab('manage',this)">
+      ⚙️ Manage events
+    </button>
+  </div>
+
+  <div id="notice" class="notice" hidden></div>
+
+  <div id="events"></div>
+
+  <div id="editor" class="editor" hidden>
+
+    <strong id="editor-title">New event</strong>
+
+    <form id="event-form">
+
+      <label>Event name</label>
+      <input id="event-name"
+        placeholder="OLCOMA, exam..."
+        required>
+
+      <label>Event type</label>
+
+      <select id="event-type">
+        <option>Competición</option>
+        <option>I Eliminatoria</option>
+        <option>II Eliminatoria</option>
+        <option>Eliminatoria</option>
+        <option>Semifinal</option>
+        <option>Final</option>
+        <option>Examen</option>
+        <option>Inscripción</option>
+        <option>Otro</option>
+      </select>
+
+      <label>Estimated month</label>
+      <input type="month" id="event-month">
+
+      <label>Exact date (optional)</label>
+      <input type="date" id="event-date">
+
+      <label>Notion link (optional)</label>
+      <input type="url" id="event-link"
+        placeholder="https://...">
+
+      <div class="form-buttons">
+
+        <button type="submit" class="primary">
+          Save event
+        </button>
+
+        <button type="button"
+          onclick="resetEditor()">
+          Clear
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <hr>
+
+  <div class="quote">
+    Every mission brings you closer to the stars.
+  </div>
+
+</div>
+
+<script>
+
+const STORAGE_KEY = "sidereal_event_horizon_v1";
+
+const initialEvents = [
+
+  {
+    id: 1,
+    name: "Canguro Matemático",
+    type: "Competición",
+    month: "2027-03"
+  },
+
+  {
+    id: 2,
+    name: "OCCA",
+    type: "I Eliminatoria",
+    month: "2027-04"
+  },
+
+  {
+    id: 3,
+    name: "OLICOCIBI",
+    type: "I Eliminatoria",
+    month: "2027-05"
+  },
+
+  {
+    id: 4,
+    name: "OLCOQUIM",
+    type: "I Eliminatoria",
+    month: "2027-05"
+  },
+
+  {
+    id: 5,
+    name: "OLCOFI",
+    type: "I Eliminatoria",
+    month: "2027-05"
+  },
+
+  {
+    id: 6,
+    name: "OCAA",
+    type: "Final",
+    month: "2027-05"
+  },
+
+  {
+    id: 7,
+    name: "OLCOMA",
+    type: "I Eliminatoria",
+    month: "2027-06"
+  },
+
+  {
+    id: 8,
+    name: "OLCOQUIM",
+    type: "Final",
+    month: "2027-06"
+  },
+
+  {
+    id: 9,
+    name: "OLICOCIBI",
+    type: "Final",
+    month: "2027-06"
+  },
+
+  {
+    id: 10,
+    name: "OLCOFI",
+    type: "Final",
+    month: "2027-08"
+  },
+
+  {
+    id: 11,
+    name: "OLCOMA",
+    type: "II Eliminatoria",
+    month: "2027-09"
+  },
+
+  {
+    id: 12,
+    name: "OLCOMA",
+    type: "Final",
+    month: "2027-11"
+  }
+
+].map(event => ({
+  ...event,
+  date: "",
+  link: ""
+}));
+
+let events = initialEvents;
+let currentTab = "upcoming";
+let editingId = null;
+
+function showNotice(message) {
+  const notice = document.getElementById("notice");
+  notice.textContent = message;
+  notice.hidden = !message;
+}
+
+try {
+
+  const saved = localStorage.getItem(STORAGE_KEY);
+
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (Array.isArray(parsed)) events = parsed;
+  }
+
+} catch (error) {
+
+  showNotice("Local storage is unavailable.");
+
+}
+
+function saveEvents() {
+
+  try {
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(events)
+    );
+
+    showNotice("");
+
+  } catch (error) {
+
+    showNotice(
+      "Changes could not be saved permanently."
+    );
+
+  }
+
+}
+
+function todayISO() {
+
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Costa_Rica",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+
+  const get = type =>
+    parts.find(p => p.type === type).value;
+
+  return get("year") + "-" +
+         get("month") + "-" +
+         get("day");
+
+}
+
+function daysUntil(date) {
+
+  const today = Date.parse(
+    todayISO() + "T00:00:00Z"
+  );
+
+  const target = Date.parse(
+    date + "T00:00:00Z"
+  );
+
+  return Math.round(
+    (target - today) / 86400000
+  );
+
+}
+
+function isUpcoming(event) {
+
+  if (event.date) {
+    return daysUntil(event.date) >= 0;
+  }
+
+  return event.month >= todayISO().slice(0,7);
+
+}
+
+function monthName(month, short = false) {
+
+  return new Date(
+    month + "-15T12:00:00Z"
+  ).toLocaleDateString("en-US", {
+    month: short ? "short" : "long",
+    ...(short ? {} : {year: "numeric"}),
+    timeZone: "UTC"
+  });
+
+}
+
+function formatDate(date) {
+
+  return new Date(
+    date + "T12:00:00Z"
+  ).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC"
+  });
+
+}
+
+function element(tag, className, text) {
+
+  const node = document.createElement(tag);
+
+  if (className) node.className = className;
+
+  if (text !== undefined) {
+    node.textContent = text;
+  }
+
+  return node;
+
+}
+
+function renderEvents() {
+
+  const container = document.getElementById("events");
+
+  container.replaceChildren();
+
+  let sorted = [...events].sort((a,b) =>
+    (a.date || a.month).localeCompare(
+      b.date || b.month
+    )
+  );
+
+  if (currentTab === "upcoming") {
+
+    sorted = sorted
+      .filter(isUpcoming)
+      .slice(0,3);
+
+  }
+
+  if (sorted.length === 0) {
+
+    container.append(
+      element("div","empty","No upcoming missions.")
+    );
+
+  }
+
+  sorted.forEach((event,index) => {
+
+    const featured =
+      currentTab === "upcoming" && index === 0;
+
+    const card = element(
+      "div",
+      featured ? "event featured" : "event"
+    );
+
+    const info = element("div","event-info");
+
+    if (featured) {
+
+      info.append(
+        element("div","next-label","NEXT MISSION")
+      );
+
+    }
+
+    const name = element(
+      "div","event-name",event.name
+    );
+
+    if (event.link) {
+
+      try {
+
+        const url = new URL(event.link);
+
+        if (url.protocol === "https:") {
+
+          const anchor = element(
+            "a","",event.name + " ↗️"
+          );
+
+          anchor.href = url.href;
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+          anchor.style.color = "#d6b78d";
+          anchor.style.textDecoration = "none";
+
+          name.replaceChildren(anchor);
+
+        }
+
+      } catch (error) {}
+
+    }
+
+    info.append(name);
+
+    info.append(
+      element("div","event-type",event.type)
+    );
+
+    info.append(
+      element(
+        "div",
+        "event-date",
+        event.date
+          ? formatDate(event.date)
+          : monthName(event.month) + " · Estimated"
+      )
+    );
+
+    card.append(info);
+
+    if (event.date) {
+
+      const days = daysUntil(event.date);
+
+      const countdown = element("div","countdown");
+
+      countdown.append(
+        element(
+          "div",
+          "days",
+          days < 0 ? "✓" : days === 0 ? "✧" : days
+        )
+      );
+
+      countdown.append(
+        element(
+          "div",
+          "days-label",
+          days < 0
+            ? "PAST"
+            : days === 0
+              ? "TODAY"
+              : "DAYS LEFT"
+        )
+      );
+
+      card.append(countdown);
+
+    } else {
+
+      card.append(
+        element(
+          "div",
+          "month",
+          monthName(event.month,true).toUpperCase()
+        )
+      );
+
+    }
+
+    if (currentTab === "manage") {
+
+      const actions = element("div","actions");
+
+      const edit = element("button","","Edit");
+
+      edit.onclick = () => editEvent(event.id);
+
+      const remove = element("button","","Delete");
+
+      remove.onclick = () => deleteEvent(event.id);
+
+      actions.append(edit,remove);
+
+      card.append(actions);
+
+    }
+
+    container.append(card);
+
+  });
+
+  document.getElementById("editor").hidden =
+    currentTab !== "manage";
+
+}
+
+function changeTab(tab,button) {
+
+  currentTab = tab;
+
+  document.querySelectorAll(".tabs button")
+    .forEach(b => b.classList.remove("active"));
+
+  button.classList.add("active");
+
+  renderEvents();
+
+}
+
+function resetEditor() {
+
+  editingId = null;
+
+  document.getElementById("event-form").reset();
+
+  document.getElementById("editor-title")
+    .textContent = "New event";
+
+}
+
+function editEvent(id) {
+
+  const event = events.find(e => e.id === id);
+
+  if (!event) return;
+
+  editingId = id;
+
+  document.getElementById("editor-title")
+    .textContent = "Edit event";
+
+  document.getElementById("event-name").value =
+    event.name;
+
+  document.getElementById("event-type").value =
+    event.type;
+
+  document.getElementById("event-month").value =
+    event.month;
+
+  document.getElementById("event-date").value =
+    event.date || "";
+
+  document.getElementById("event-link").value =
+    event.link || "";
+
+  document.getElementById("editor")
+    .scrollIntoView({behavior:"smooth"});
+
+}
+
+function deleteEvent(id) {
+
+  if (!confirm("Delete this event?")) return;
+
+  events = events.filter(e => e.id !== id);
+
+  if (editingId === id) resetEditor();
+
+  saveEvents();
+
+  renderEvents();
+
+}
+
+document.getElementById("event-form")
+  .addEventListener("submit",function(e) {
+
+    e.preventDefault();
+
+    const name = document
+      .getElementById("event-name").value.trim();
+
+    const type = document
+      .getElementById("event-type").value;
+
+    const date = document
+      .getElementById("event-date").value;
+
+    const month = date
+      ? date.slice(0,7)
+      : document.getElementById("event-month").value;
+
+    const link = document
+      .getElementById("event-link").value.trim();
+
+    if (!name || !month) {
+
+      alert("Enter a name and a month or exact date.");
+
+      return;
+
+    }
+
+    if (link && !link.startsWith("https://")) {
+
+      alert("Please use an HTTPS link.");
+
+      return;
+
+    }
+
+    const event = {
+
+      id: editingId ?? Date.now(),
+
+      name,
+      type,
+      month,
+      date,
+      link
+
+    };
+
+    events = events.filter(
+      item => item.id !== event.id
+    );
+
+    events.push(event);
+
+    saveEvents();
+
+    resetEditor();
+
+    renderEvents();
+
+  });
+
+renderEvents();
+
+setInterval(renderEvents,60000);
+
+</script>
+
+</body>
+</html>
