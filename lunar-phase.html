@@ -1,7 +1,247 @@
 <!DOCTYPE html>
 <html lang="en">
-</html>
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lunar Phase | SIDEREAL</title>
 
-body {
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  background: #191919;
+  color: #ededed;
+  font-family: 'Lato', sans-serif;
+  color-scheme: dark;
+}
+
+.widget {
+  max-width: 400px;
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+  border: 1px solid #777;
+  border-radius: 12px;
+}
+
+.brand {
+  color: #d6b78d;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+h1 {
+  font-size: 18px;
+  letter-spacing: 2px;
+  font-weight: 400;
+  margin: 12px 0;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #555;
+  margin: 16px 0;
+}
+
+.moon {
+  width: 145px;
+  height: 145px;
+  margin: 10px auto;
+  filter: drop-shadow(0 0 12px #d6b78d22);
+}
+
+.phase {
+  color: #d6b78d;
+  font-size: 20px;
+  margin: 10px 0;
+}
+
+.subtitle {
+  color: #999;
+  font-size: 11px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.stat {
+  padding: 12px 4px;
+  background: #222;
+  border-radius: 8px;
+}
+
+.value {
+  font-size: 22px;
+  margin-top: 7px;
+  color: #d6b78d;
+}
+
+.next {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #bbb;
+}
+
+.quote {
+  font-size: 11px;
+  color: #d6b78d;
+  font-style: italic;
+  margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="widget">
+
+  <div class="brand">SIDEREAL</div>
+  <h1>LUNAR PHASE</h1>
+
+  <hr>
+
+  <svg class="moon" viewBox="0 0 120 120">
+    <defs>
+      <clipPath id="moonClip">
+        <circle cx="60" cy="60" r="54"/>
+      </clipPath>
+
+      <radialGradient id="moonLight">
+        <stop offset="0%" stop-color="#f2e6ce"/>
+        <stop offset="100%" stop-color="#b9a88c"/>
+      </radialGradient>
+    </defs>
+
+    <circle cx="60" cy="60" r="54"
+      fill="#292929"/>
+
+    <path id="light" fill="url(#moonLight)"/>
+
+    <g clip-path="url(#moonClip)"
+       fill="#777" opacity="0.18">
+      <circle cx="38" cy="35" r="9"/>
+      <circle cx="77" cy="29" r="6"/>
+      <circle cx="82" cy="66" r="12"/>
+      <circle cx="40" cy="79" r="13"/>
+      <circle cx="63" cy="96" r="7"/>
+      <circle cx="25" cy="58" r="5"/>
+      <circle cx="97" cy="48" r="4"/>
+    </g>
+
+    <circle cx="60" cy="60" r="54"
+      fill="none" stroke="#777"
+      stroke-width="0.6"/>
+  </svg>
+
+  <div class="phase" id="phase"></div>
+  <div class="subtitle">Current lunar phase</div>
+
+  <div class="stats">
+
+    <div class="stat">
+      <div class="subtitle">ILLUMINATION</div>
+      <div class="value" id="illumination"></div>
+    </div>
+
+    <div class="stat">
+      <div class="subtitle">MOON AGE</div>
+      <div class="value" id="age"></div>
+    </div>
+
+  </div>
+
+  <hr>
+
+  <div class="next" id="nextFull"></div>
+  <div class="next" id="nextNew"></div>
+
+  <div class="quote">
+    Everything moves in cycles.
+  </div>
+
+</div>
+
+<script>
+
+function updateMoon() {
+
+  const cycle = 29.530588853;
+  const reference = Date.UTC(2000, 0, 6, 18, 14);
+  const now = Date.now();
+  const day = 86400000;
+
+  const elapsed = (now - reference) / day;
+  const age = ((elapsed % cycle) + cycle) % cycle;
+  const fraction = age / cycle;
+  const angle = fraction * 2 * Math.PI;
+
+  const illumination =
+    (1 - Math.cos(angle)) / 2 * 100;
+
+  const phases = [
+    "New Moon",
+    "Waxing Crescent",
+    "First Quarter",
+    "Waxing Gibbous",
+    "Full Moon",
+    "Waning Gibbous",
+    "Last Quarter",
+    "Waning Crescent"
+  ];
+
+  const index = Math.round(fraction * 8) % 8;
+
+  document.getElementById("phase").textContent =
+    phases[index];
+
+  document.getElementById("illumination").textContent =
+    Math.round(illumination) + "%";
+
+  document.getElementById("age").textContent =
+    age.toFixed(1) + " d";
+
+  const r = 54;
+  const waxing = fraction < 0.5;
+  const rx = Math.abs(r * Math.cos(angle));
+  const outerSweep = waxing ? 1 : 0;
+  const innerSweep = waxing
+    ? (fraction < 0.25 ? 0 : 1)
+    : (fraction < 0.75 ? 0 : 1);
+
+  const path =
+    `M 60 6
+     A 54 54 0 0 ${outerSweep} 60 114
+     A ${rx} 54 0 0 ${innerSweep} 60 6 Z`;
+
+  document.getElementById("light")
+    .setAttribute("d", path);
+
+  const untilFull =
+    (cycle / 2 - age + cycle) % cycle;
+
+  const untilNew = cycle - age;
+
+  document.getElementById("nextFull").textContent =
+    "Next full moon · ~" + untilFull.toFixed(1) + " days";
+
+  document.getElementById("nextNew").textContent =
+    "Next new moon · ~" + untilNew.toFixed(1) + " days";
+}
+
+updateMoon();
+
+setInterval(updateMoon, 60000);
+
+</script>
+
+</body>
+</html>
