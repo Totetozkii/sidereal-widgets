@@ -44,7 +44,8 @@ module.exports = async function handler(req, res) {
   } catch {
     return res.status(500).json({
       status: "error",
-      message: "Connection failed"
+      message: "Notion connection failed",
+notionStatus: response.status
     });
   }
 };
