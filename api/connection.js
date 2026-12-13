@@ -21,7 +21,7 @@ module.exports = async function handler(req, res) {
       "https://api.notion.com/v1/users/me",
       {
         headers: {
-          "Authorization": Bearer ${token},
+          "Authorization": "Bearer" + token,
           "Notion-Version": "2025-09-03"
         }
       }
